@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - متجر الحنوش</title>
+    <link rel="stylesheet" href="admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- التحقق من الدخول -->
+    <script>
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin-login.html';
+        }
+    </script>
+
+    <!-- الهيدر -->
+    <header class="admin-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">
+                        <i class="fas fa-store-alt"></i>
+                        <div class="logo-text">
+                            <h1>لوحة تحكم المتجر</h1>
+                            <p class="tagline">إدارة متجر الحنوش التجارية</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-info">
+                    <div class="admin-welcome">
+                        <i class="fas fa-user-circle"></i>
+                        <div class="admin-details">
+                            <span class="admin-role">المسؤول</span>
+                            <span class="admin-name" id="adminDisplayName">علاء سلمان</span>
+                        </div>
+                    </div>
+                    
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- القائمة الجانبية -->
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="#dashboard" class="sidebar-link active" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                </li>
+                
+                <li class="menu-header">إدارة المنتجات</li>
+                <li>
+                    <a href="#products" class="sidebar-link" onclick="showSection('products')">
+                        <i class="fas fa-boxes"></i>
+                        <span>المنتجات</span>
+                        <span class="menu-badge" id="productsCount">12</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#addProduct" class="sidebar-link" onclick="showSection('addProduct')">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>إضافة منتج</span>
+                    </a>
+                </li>
+                
+                <li class="menu-header">إدارة الطلبات</li>
+                <li>
+                    <a href="#orders" class="sidebar-link" onclick="showSection('orders')">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>الطلبات</span>
+                        <span class="menu-badge" id="ordersCount">0</span>
+                    </a>
+                </li>
+                
+                <li class="menu-header">الإعدادات</li>
+                <li>
+                    <a href="#settings" class="sidebar-link" onclick="showSection('settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>إعدادات المتجر</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <a href="index.html" class="store-link">
+                    <i class="fas fa-store"></i>
+                    <span>زيارة المتجر</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- لوحة التحكم -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> نظرة عامة</h2>
+                    <div class="section-subtitle">مرحباً <span id="adminName">علاء سلمان</span> في لوحة التحكم</div>
+                </div>
+                
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon total-products">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalProducts">12</h3>
+                            <p>المنتجات</p>
+                            <small>متوفرة حالياً</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon total-orders">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalOrders">0</h3>
+                            <p>الطلبات</p>
+                            <small>هذا الشهر</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon total-sales">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalSales">$0.00</h3>
+                            <p>المبيعات</p>
+                            <small>هذا الشهر</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon total-customers">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalCustomers">0</h3>
+                            <p>العملاء</p>
+                            <small>مسجلين</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <h3><i class="fas fa-bolt"></i> إجراءات سريعة</h3>
+                    <div class="actions-grid">
+                        <button class="action-btn" onclick="showSection('addProduct')">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة منتج جديد</span>
+                        </button>
+                        <button class="action-btn" onclick="showSection('products')">
+                            <i class="fas fa-edit"></i>
+                            <span>تعديل المنتجات</span>
+                        </button>
+                        <button class="action-btn" onclick="showSection('orders')">
+                            <i class="fas fa-eye"></i>
+                            <span>عرض الطلبات</span>
+                        </button>
+                        <button class="action-btn" onclick="showSection('settings')">
+                            <i class="fas fa-cog"></i>
+                            <span>تعديل الإعدادات</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- إدارة المنتجات -->
+            <section id="products" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-boxes"></i> إدارة المنتجات</h2>
+                    <button class="btn btn-primary" onclick="showSection('addProduct')">
+                        <i class="fas fa-plus"></i> إضافة منتج جديد
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-actions">
+                        <div class="search-box">
+                            <input type="text" id="productSearch" placeholder="بحث عن منتج...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                    </div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>المنتج</th>
+                                <th>الفئة</th>
+                                <th>السعر</th>
+                                <th>المخزون</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTable">
+                            <!-- المنتجات تضاف هنا -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- إضافة منتج -->
+            <section id="addProduct" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-plus-circle"></i> إضافة منتج جديد</h2>
+                </div>
+                
+                <div class="form-container">
+                    <form id="addProductForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productName"><i class="fas fa-tag"></i> اسم المنتج</label>
+                                <input type="text" id="productName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="productPrice"><i class="fas fa-dollar-sign"></i> السعر (USD)</label>
+                                <input type="number" id="productPrice" required step="0.01" min="0">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productCategory"><i class="fas fa-folder"></i> الفئة</label>
+                                <select id="productCategory" required>
+                                    <option value="">اختر الفئة</option>
+                                    <option value="groceries">مواد غذائية أساسية</option>
+                                    <option value="canned">معلبات</option>
+                                    <option value="spices">بهارات وتوابل</option>
+                                    <option value="drinks">مشروبات</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="productStock"><i class="fas fa-box"></i> المخزون</label>
+                                <input type="number" id="productStock" required min="0">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productDescription"><i class="fas fa-align-left"></i> الوصف</label>
+                            <textarea id="productDescription" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="showSection('products')">
+                                إلغاء
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                حفظ المنتج
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- الطلبات -->
+            <section id="orders" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-shopping-cart"></i> إدارة الطلبات</h2>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>العميل</th>
+                                <th>المجموع</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <tr>
+                                <td colspan="6" class="no-data">لا توجد طلبات حالياً</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- الإعدادات -->
+            <section id="settings" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-cog"></i> إعدادات المتجر</h2>
+                </div>
+                
+                <div class="form-container">
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label for="storeName"><i class="fas fa-store"></i> اسم المتجر</label>
+                            <input type="text" id="storeName" value="متجر الحنوش التجارية">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="storePhone"><i class="fas fa-phone"></i> رقم الهاتف</label>
+                            <input type="text" id="storePhone" value="0936821022">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="storeHours"><i class="fas fa-clock"></i> ساعات العمل</label>
+                            <input type="text" id="storeHours" value="8 صباحاً - 8 مساءً">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                حفظ الإعدادات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="admin-script.js"></script>
+</body>
+</html>

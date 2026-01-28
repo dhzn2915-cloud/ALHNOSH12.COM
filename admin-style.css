@@ -1,0 +1,355 @@
+// بيانات المنتجات
+const products = [
+    {
+        id: 1,
+        name: "أرز بسمتي",
+        description: "أرز بسمتي هندي عالي الجودة، 25 كغ",
+        price: 25.00,
+        category: "groceries",
+        stock: 50,
+        image: "🍚"
+    },
+    {
+        id: 2,
+        name: "سكر أبيض",
+        description: "سكر مكرر عالي الجودة، 50 كغ",
+        price: 35.00,
+        category: "groceries",
+        stock: 30,
+        image: "🍬"
+    },
+    {
+        id: 3,
+        name: "زيت دوار الشمس",
+        description: "زيت دوار الشمس نقي، 16 لتر",
+        price: 42.00,
+        category: "groceries",
+        stock: 25,
+        image: "🫒"
+    },
+    {
+        id: 4,
+        name: "طحين أبيض",
+        description: "طحين قمح لجميع الاستخدامات، 50 كغ",
+        price: 28.00,
+        category: "groceries",
+        stock: 40,
+        image: "🌾"
+    },
+    {
+        id: 5,
+        name: "معكرونة",
+        description: "معكرونة إيطالية، 20 كغ",
+        price: 18.00,
+        category: "groceries",
+        stock: 60,
+        image: "🍝"
+    },
+    {
+        id: 6,
+        name: "فاصوليا معلبة",
+        description: "فاصوليا حمراء معبأة، 24 علبة",
+        price: 15.00,
+        category: "canned",
+        stock: 100,
+        image: "🥫"
+    },
+    {
+        id: 7,
+        name: "بهارات مشكلة",
+        description: "خلطة بهارات سورية أصلية، 5 كغ",
+        price: 45.00,
+        category: "spices",
+        stock: 20,
+        image: "🌶️"
+    },
+    {
+        id: 8,
+        name: "شاي سيلاني",
+        description: "شاي أسود عالي الجودة، 10 كغ",
+        price: 55.00,
+        category: "drinks",
+        stock: 15,
+        image: "🍵"
+    },
+    {
+        id: 9,
+        name: "قهوة تركية",
+        description: "قهوة تركية محمصة، 5 كغ",
+        price: 65.00,
+        category: "drinks",
+        stock: 18,
+        image: "☕"
+    },
+    {
+        id: 10,
+        name: "منظف أرضيات",
+        description: "منظف أرضيات معطر، 5 لتر",
+        price: 12.00,
+        category: "cleaning",
+        stock: 80,
+        image: "🧼"
+    }
+];
+
+// سلة التسوق
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+// تهيئة الصفحة
+document.addEventListener('DOMContentLoaded', function() {
+    loadProducts();
+    updateCartDisplay();
+});
+
+// تحميل المنتجات
+function loadProducts() {
+    const productsGrid = document.getElementById('productsGrid');
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    
+    let filteredProducts = products;
+    
+    if (searchTerm) {
+        filteredProducts = filteredProducts.filter(product => 
+            product.name.toLowerCase().includes(searchTerm) ||
+            product.description.toLowerCase().includes(searchTerm)
+        );
+    }
+    
+    if (categoryFilter) {
+        filteredProducts = filteredProducts.filter(product => 
+            product.category === categoryFilter
+        );
+    }
+    
+    document.getElementById('productsCount').textContent = filteredProducts.length;
+    
+    productsGrid.innerHTML = '';
+    
+    filteredProducts.forEach(product => {
+        const productElement = createProductElement(product);
+        productsGrid.appendChild(productElement);
+    });
+}
+
+// إنشاء عنصر منتج
+function createProductElement(product) {
+    const div = document.createElement('div');
+    div.className = 'product-card';
+    
+    const currencySelect = document.getElementById('currencySelect');
+    const isSYP = currencySelect.value === 'syp';
+    const exchangeRate = 14500;
+    const price = isSYP ? product.price * exchangeRate : product.price;
+    const currencySymbol = isSYP ? 'ل.س' : '$';
+    
+    div.innerHTML = `
+        <div class="product-image">
+            ${product.image}
+        </div>
+        <div class="product-content">
+            <h3 class="product-title">${product.name}</h3>
+            <p class="product-description">${product.description}</p>
+            <div class="product-footer">
+                <div class="product-price">
+                    ${price.toFixed(2)} <span class="currency">${currencySymbol}</span>
+                </div>
+                <div class="quantity-controls">
+                    <button class="quantity-btn" onclick="decreaseQuantity(${product.id})">-</button>
+                    <input type="text" class="quantity-input" id="qty-${product.id}" value="0" readonly>
+                    <button class="quantity-btn" onclick="increaseQuantity(${product.id})">+</button>
+                </div>
+                <button class="add-to-cart" onclick="addToCart(${product.id})">
+                    <i class="fas fa-cart-plus"></i> أضف للسلة
+                </button>
+            </div>
+        </div>
+    `;
+    
+    return div;
+}
+
+// البحث عن المنتجات
+function searchProducts() {
+    loadProducts();
+}
+
+// تحديث عملة العرض
+document.getElementById('currencySelect').addEventListener('change', function() {
+    loadProducts();
+    updateCartDisplay();
+});
+
+// إدارة السلة
+function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    const quantityInput = document.getElementById(`qty-${productId}`);
+    const quantity = parseInt(quantityInput.value);
+    
+    if (quantity <= 0) {
+        alert('الرجاء تحديد كمية');
+        return;
+    }
+    
+    const existingItem = cart.find(item => item.id === productId);
+    
+    if (existingItem) {
+        existingItem.quantity += quantity;
+    } else {
+        cart.push({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            quantity: quantity,
+            image: product.image
+        });
+    }
+    
+    saveCart();
+    updateCartDisplay();
+    quantityInput.value = 0;
+    
+    alert('تمت إضافة المنتج إلى السلة');
+}
+
+function increaseQuantity(productId) {
+    const input = document.getElementById(`qty-${productId}`);
+    input.value = parseInt(input.value) + 1;
+}
+
+function decreaseQuantity(productId) {
+    const input = document.getElementById(`qty-${productId}`);
+    const currentValue = parseInt(input.value);
+    if (currentValue > 0) {
+        input.value = currentValue - 1;
+    }
+}
+
+function saveCart() {
+    localStorage.setItem('cart', JSON.stringify(cart));
+}
+
+function updateCartDisplay() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    document.getElementById('cartCount').textContent = totalItems;
+}
+
+// فتح وإغلاق السلة
+function openCart() {
+    const cartOverlay = document.getElementById('cartOverlay');
+    const cartItems = document.getElementById('cartItems');
+    const totalAmount = document.getElementById('totalAmount');
+    const totalQuantity = document.getElementById('totalQuantity');
+    
+    cartItems.innerHTML = '';
+    
+    if (cart.length === 0) {
+        cartItems.innerHTML = `
+            <div class="empty-cart">
+                <i class="fas fa-shopping-basket"></i>
+                <p>السلة فارغة</p>
+                <small>أضف منتجات من القائمة أعلاه</small>
+            </div>
+        `;
+    } else {
+        let totalPrice = 0;
+        let totalQty = 0;
+        const isSYP = document.getElementById('currencySelect').value === 'syp';
+        const exchangeRate = 14500;
+        
+        cart.forEach(item => {
+            const price = isSYP ? item.price * exchangeRate : item.price;
+            const currencySymbol = isSYP ? 'ل.س' : '$';
+            const itemTotal = price * item.quantity;
+            
+            totalPrice += itemTotal;
+            totalQty += item.quantity;
+            
+            const cartItem = document.createElement('div');
+            cartItem.className = 'cart-item';
+            cartItem.innerHTML = `
+                <div class="cart-item-image">
+                    ${item.image}
+                </div>
+                <div class="cart-item-info">
+                    <div class="cart-item-title">${item.name}</div>
+                    <div class="cart-item-price">${price.toFixed(2)} ${currencySymbol}</div>
+                </div>
+                <div class="cart-item-controls">
+                    <div class="cart-item-quantity">
+                        <span>${item.quantity}</span>
+                    </div>
+                    <button class="remove-item" onclick="removeFromCart(${item.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            cartItems.appendChild(cartItem);
+        });
+        
+        const currencySymbol = isSYP ? 'ل.س' : '$';
+        totalAmount.textContent = `${totalPrice.toFixed(2)} ${currencySymbol}`;
+        totalQuantity.textContent = totalQty;
+    }
+    
+    cartOverlay.style.display = 'flex';
+}
+
+function closeCart() {
+    document.getElementById('cartOverlay').style.display = 'none';
+}
+
+function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    saveCart();
+    updateCartDisplay();
+    openCart();
+}
+
+function clearCart() {
+    if (confirm('هل أنت متأكد من تفريغ السلة؟')) {
+        cart = [];
+        saveCart();
+        updateCartDisplay();
+        openCart();
+    }
+}
+
+function checkout() {
+    if (cart.length === 0) {
+        alert('السلة فارغة');
+        return;
+    }
+    
+    const isSYP = document.getElementById('currencySelect').value === 'syp';
+    const exchangeRate = 14500;
+    const currencySymbol = isSYP ? 'ل.س' : '$';
+    
+    let message = `📦 *طلب جديد من متجر الحنوش*\n\n`;
+    message += `🛍️ *المنتجات:*\n`;
+    
+    let totalPrice = 0;
+    let totalQty = 0;
+    
+    cart.forEach(item => {
+        const price = isSYP ? item.price * exchangeRate : item.price;
+        const itemTotal = price * item.quantity;
+        totalPrice += itemTotal;
+        totalQty += item.quantity;
+        
+        message += `• ${item.name} - ${item.quantity} × ${price.toFixed(2)} ${currencySymbol}\n`;
+    });
+    
+    message += `\n💰 *الإجمالي:* ${totalPrice.toFixed(2)} ${currencySymbol}\n`;
+    message += `📦 *الكمية الإجمالية:* ${totalQty} منتج\n\n`;
+    message += `📍 *عنوان التوصيل:* _________\n`;
+    message += `📞 *رقم الهاتف:* _________\n`;
+    message += `👤 *اسم العميل:* _________\n\n`;
+    message += `🏪 *المتجر:* متجر الحنوش التجارية\n`;
+    message += `📞 *للتواصل:* 0936821022`;
+    
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappURL = `https://wa.me/963936821022?text=${encodedMessage}`;
+    
+    window.open(whatsappURL, '_blank');
+}
